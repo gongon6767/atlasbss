@@ -96,6 +96,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Auto Kill Mantis", "mantis", false),
 		UI.Switch("Auto Kill Scorpion", "scorpion", false),
 		UI.Switch("Auto Kill Werewolf", "werewolf", false),
+		UI.Switch("Auto Kill Escaped Ants", "escaped_ants", false),
 	}),
 
 	UI.Folder("Vicious Bee", {

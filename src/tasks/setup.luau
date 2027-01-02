@@ -30,6 +30,7 @@ require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
 require("@s/tasks/main/mobs")
+require("@s/tasks/main/escaped_ants")
 require("@s/tasks/main/planters")
 require("@s/tasks/main/claim_quests")
 require("@s/tasks/main/progression")
@@ -115,6 +116,7 @@ export type TaskName =
 	| "puffshrooms"
 	| "interrupt"
 	| "mobs"
+	| "escaped_ants"
 	| "planters"
 	| "claim_quests"
 	| "progression"

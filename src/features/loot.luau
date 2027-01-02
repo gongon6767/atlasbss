@@ -45,9 +45,12 @@ const function has_loot(origin: Vector3): boolean
 	return false
 end
 
-return function(field: string, wait_time: number, time_limit: number?, origins: { Vector3 }?)
-	Field.Set(field)
-	const bucket = assert(Items.Field[field])
+return function(field: string?, wait_time: number, time_limit: number?, origins: { Vector3 }?)
+	local bucket
+	if field then
+		Field.Set(field)
+		bucket = assert(Items.Field[field])
+	end
 
 	const loot_options = if origins then range_options else options
 	range_options.Origin = if origins then origins[1] else nil
@@ -67,7 +70,7 @@ return function(field: string, wait_time: number, time_limit: number?, origins: 
 					break
 				end
 			end
-		else
+		elseif bucket then
 			found = next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil
 		end
 

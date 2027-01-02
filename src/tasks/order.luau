@@ -20,6 +20,7 @@ return {
 		"puffshrooms",
 		"interrupt",
 		"mobs",
+		"escaped_ants",
 		"planters",
 		"claim_quests",
 		"progression",
