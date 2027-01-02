@@ -9,6 +9,7 @@ const Remotes = require("@s/remotes")
 const WindShrine = require("@s/features/wind_shrine")
 
 const Items = require("@s/listeners/state").Items
+const HasLoot = require("@s/tasks/farm/utils/has_loot")
 const Farm = require("@s/tasks").Farm
 
 const Movement = require("@s/movement")
@@ -224,7 +225,7 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 	local last_loot
 
 	while not Context.Cancelled and os.clock() < end_time do
-		if next(bucket.Sticker) or next(bucket.ItemToken) then
+		if HasLoot(bucket, options.Origin, options.Range) then
 			last_loot = os.clock()
 		elseif last_loot and os.clock() - last_loot > 2 then
 			break

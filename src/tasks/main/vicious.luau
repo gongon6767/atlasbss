@@ -11,8 +11,8 @@ const Items = require("@s/listeners/state").Items
 const RunService = require("@s/services").RunService
 
 const SetField = require("@s/movement/field").Set
-const Farm = require("@s/tasks").Farm
 const IsViciousAllowed = require("@s/features/vicious").IsAllowed
+const Farm = require("@s/tasks").Farm
 
 const function kill_vicious(data: Types.ViciousData): boolean
 	const console = assert(State.Console)
@@ -22,7 +22,6 @@ const function kill_vicious(data: Types.ViciousData): boolean
 	const instance = data.Instance
 	const field_y = assert(State.FieldPosition).Y
 
-	--convert and mask run before avoid_vicious so they have to be skipped
 	const options: Types.Context = {
 		Range = 30,
 		SkipMask = true,
@@ -36,12 +35,10 @@ const function kill_vicious(data: Types.ViciousData): boolean
 	while instance.Parent and RunService.Heartbeat:Wait() and not Context.Cancelled do
 		const pos = data.Root.Position
 		options.Origin = Vector3.new(pos.X, field_y, pos.Z)
-
-		--avoid_vicious dodges the spikes
 		Farm(options)
 	end
 
-	return not Context.Cancelled
+	return false
 end
 
 Manager.Add("vicious", function()

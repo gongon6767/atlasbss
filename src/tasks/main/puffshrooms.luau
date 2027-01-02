@@ -11,6 +11,7 @@ const Quests = require("@s/features/quests")
 const Puffshrooms = require("@s/features/puffshrooms")
 
 const SetField = require("@s/movement/field").Set
+const HasLoot = require("@s/tasks/farm/utils/has_loot")
 const Farm = require("@s/tasks").Farm
 
 const Items = require("@s/listeners/state").Items
@@ -88,10 +89,9 @@ const function collect_loot(data: Types.Puffshroom)
 	local end_time = os.clock() + 4
 
 	while not Context.Cancelled and os.clock() < end_time and RunService.Heartbeat:Wait() do
-		const sticker_loot = next(bucket.Sticker) ~= nil
-		options.Range = if sticker_loot then nil else 25
+		options.Range = if next(bucket.Sticker) then nil else 25
 
-		if sticker_loot or next(bucket.ItemToken) then
+		if HasLoot(bucket, data.Pos, options.Range) then
 			end_time = os.clock() + 2
 		end
 

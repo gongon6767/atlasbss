@@ -74,6 +74,7 @@ return {
 		"token_link",
 		"prio_token",
 		"clouds",
+		"puppy_ball",
 		"blooms",
 		"fuzz_bombs",
 		"bubbles",

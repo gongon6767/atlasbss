@@ -73,7 +73,7 @@ return function(
 
 	textbox.FocusLost:Connect(function()
 		const value = if number_mode then tonumber(textbox.Text) else textbox.Text
-		if value then
+		if value and not (clear_mode and value == "") then
 			text = tostring(value)
 			if on_changed then
 				on_changed(id, value)
@@ -104,20 +104,10 @@ return function(
 
 	local frame = instance
 	if options and options.Indent then
-		frame = Instance.new("Frame")
-		frame.BackgroundTransparency = 1
-		frame.Size = if width then UDim2.fromOffset(width + 22, 20) else instance.Size
-
-		const icon = Instance.new("ImageLabel")
-		icon.BackgroundTransparency = 1
-		icon.Image = Utils.IndentIcon
-		icon.Position = UDim2.fromOffset(5, 4)
-		icon.Size = UDim2.fromOffset(12, 12)
-		icon.Parent = frame
-
-		instance.Position = UDim2.fromOffset(22, 0)
-		instance.Size = UDim2.new(1, -22, 1, 0)
-		instance.Parent = frame
+		frame = Utils.IndentRow(instance)
+		if width then
+			frame.Size = UDim2.fromOffset(width + 22, 20)
+		end
 	end
 
 	ShowIf.Bind(frame, options and options.ShowIf)

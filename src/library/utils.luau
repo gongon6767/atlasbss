@@ -48,6 +48,27 @@ const function AddPadding(parent: Instance, values: PaddingValues)
 	return padding
 end
 
+const function AddIndentIcon(parent: GuiObject)
+	const icon = Instance.new("ImageLabel")
+	icon.BackgroundTransparency = 1
+	icon.Image = INDENT_ICON
+	icon.Position = UDim2.fromOffset(5, (parent.Size.Y.Offset - 12) / 2)
+	icon.Size = UDim2.fromOffset(12, 12)
+	icon.Parent = parent
+end
+
+const function IndentRow(element: GuiObject): Frame
+	const row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Size = element.Size
+	AddIndentIcon(row)
+
+	element.Position = UDim2.fromOffset(22, 0)
+	element.Size = UDim2.new(1, -22, 1, 0)
+	element.Parent = row
+	return row
+end
+
 const function AddSwitchIcon(switch: Types.SwitchInstance, image: string): ImageLabel
 	const icon = Instance.new("ImageLabel")
 	icon.BackgroundTransparency = 1
@@ -96,7 +117,6 @@ end
 return {
 	Indicator = INDICATOR,
 	SettingsIcon = SETTINGS_ICON,
-	IndentIcon = INDENT_ICON,
 
 	OriginalColor = ORIGINAL_COLOR,
 	BackgroundColor = BACKGROUND_COLOR,
@@ -118,6 +138,8 @@ return {
 	AddListLayout = AddListLayout,
 	AddPadding = AddPadding,
 	AddSwitchIcon = AddSwitchIcon,
+	AddIndentIcon = AddIndentIcon,
+	IndentRow = IndentRow,
 	CenteredPosition = CenteredPosition,
 
 	Tween08 = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),

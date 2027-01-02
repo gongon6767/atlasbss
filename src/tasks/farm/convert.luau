@@ -61,7 +61,11 @@ const function whirligig(times: Types.CacheNumberMap): boolean
 	const now = workspace:GetServerTimeNow()
 	const last = times["Whirligig"]
 
-	if (not last or now - last > 180) and (spawn_pos - root.Position).Magnitude > 9 then
+	if
+		(Cache().Eggs.Whirligig or 0) > 0
+		and (not last or now - last > 180)
+		and (spawn_pos - root.Position).Magnitude > 9
+	then
 		Remotes.Event.PlayerActivesCommand({
 			Name = "Whirligig",
 		})
@@ -131,16 +135,14 @@ const function try_field_converter(
 	if snowflake then
 		Remotes.Event.PlayerActivesCommand({ Name = "Snowflake" })
 		times["Snowflake"] = now
-		return true
 	end
 
 	if coconut then
 		Remotes.Event.PlayerActivesCommand({ Name = "Coconut" })
 		times["Coconut"] = now
-		return true
 	end
 
-	return false
+	return true
 end
 
 const function prepare_balloon(instant: boolean?, character: Model, times: Types.CacheNumberMap?): "balloon" | "restart"
@@ -244,7 +246,6 @@ const function should_convert(
 		and bag_percentage >= StateConfig.convert_honey_at
 		and (
 			not StateConfig.convert_field
-			or lastfull == 0
 			or State.FieldName and FindField(root.Position) == State.FieldName
 			or (root.Position - Shops.MasterRoomShop).Magnitude < 20
 		)
@@ -291,7 +292,10 @@ Manager.Add("convert", function(context, early: (boolean | string)?)
 	const console = assert(State.Console)
 	console.Status(true, "Converting", if early then `honey for {if early == true then "rbc" else early}` else item)
 
-	while should_convert(nil, true) and RunService.Heartbeat:Wait() do
+	const bag_only = type(early) == "string"
+	local current = should_convert(nil, true)
+
+	while current and not (bag_only and current == "balloon") and RunService.Heartbeat:Wait() do
 		if not Move(Player.SpawnPos.Value.Position, "Hive") then
 			return false
 		end
@@ -301,7 +305,7 @@ Manager.Add("convert", function(context, early: (boolean | string)?)
 			webhook.laststatus = 2
 		end ]]
 
-		if StateConfig.convert_balloon and StateConfig.convert_enzymes and Cache().HiveBalloon then
+		if (item == "balloon" or current == "balloon") and StateConfig.convert_enzymes and Cache().HiveBalloon then
 			Materials(context, { Skip = true, Enzymes = true })
 		end
 
@@ -335,6 +339,8 @@ Manager.Add("convert", function(context, early: (boolean | string)?)
 		WaitWhile(function()
 			return not Context.Cancelled
 		end, 1)
+
+		current = should_convert(nil, true)
 	end
 
 	WaitWhile(function()

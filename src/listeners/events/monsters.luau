@@ -58,13 +58,6 @@ const function added(instance: Instance)
 	if name == "Mondo Chick (Lvl 8)" then
 		Items.Mondo = instance
 		EnabledTasks.avoid_mondo = true
-
-		if State.Task1 and EnabledTasks.mondo then
-			Context.Cancelled = true
-		elseif State.Task2 then
-			Context.Cancelled2 = true
-		end
-
 		return
 	end
 

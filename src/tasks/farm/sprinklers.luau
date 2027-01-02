@@ -29,12 +29,22 @@ const SPRINKLER_POSITIONS: { [string]: { Vector3 }? } = {
 	},
 }
 
+local last_sprinkler: string?
+
 Manager.Add("sprinklers", function(context)
 	const field = State.FieldName
 	const field_pos = State.FieldPosition
 
 	if not field or not field_pos then
 		return true
+	end
+
+	const sprinkler = Cache().EquippedSprinkler
+
+	if sprinkler ~= last_sprinkler then
+		last_sprinkler = sprinkler
+		State.SprinklersField = nil
+		State.SprinklersSpot = nil
 	end
 
 	const spot = context.OneSprinkler
@@ -45,7 +55,6 @@ Manager.Add("sprinklers", function(context)
 		return true
 	end
 
-	const sprinkler = Cache().EquippedSprinkler
 	local positions: { Vector3 }
 
 	if spot then

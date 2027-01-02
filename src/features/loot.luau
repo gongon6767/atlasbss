@@ -5,7 +5,7 @@ const Items = require("@s/listeners/state").Items
 const Heartbeat = require("@s/services").RunService.Heartbeat
 const Field = require("@s/movement/field")
 
-const CheckRange = require("@s/tasks/farm/utils/check_range")
+const HasLoot = require("@s/tasks/farm/utils/has_loot")
 const Farm = require("@s/tasks").Farm
 
 const options: Types.Context = {
@@ -33,12 +33,8 @@ range_options.Range = LOOT_RANGE
 
 const function has_loot(origin: Vector3): boolean
 	for _, field_bucket in Items.Field do
-		for _, bucket in { field_bucket.Sticker, field_bucket.ItemToken } do
-			for _, pos in bucket do
-				if CheckRange(pos, origin, LOOT_RANGE) then
-					return true
-				end
-			end
+		if HasLoot(field_bucket, origin, LOOT_RANGE) then
+			return true
 		end
 	end
 
@@ -71,7 +67,7 @@ return function(field: string?, wait_time: number, time_limit: number?, origins:
 				end
 			end
 		elseif bucket then
-			found = next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil
+			found = HasLoot(bucket)
 		end
 
 		if found then
