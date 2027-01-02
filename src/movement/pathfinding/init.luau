@@ -5,7 +5,10 @@ const StateConfig = require("@s/core/config").State
 const Search = require("@s/movement/pathfinding/search")
 const Blocked = require("@s/movement/pathfinding/route_rules")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
-const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
+
+const Glide = require("@s/movement/pathfinding/glide")
+const GetGliderRoute = Glide.GetRoute
+const CanWalkUp = Glide.CanWalkUp
 
 const FindNodesModule = require("@s/movement/pathfinding/find_nodes")
 const FindNodes = FindNodesModule.Find
@@ -86,7 +89,7 @@ const function GetPath(
 	const cannon_links = if cannon and not custom_connections then CannonLinks else nil
 	const start_blocked = if not custom_connections
 		then function(first_pos: Vector3): boolean
-			return HasObstacle(start, first_pos)
+			return HasObstacle(start, first_pos) or not CanWalkUp(start, first_pos)
 		end
 		else nil
 
@@ -131,7 +134,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			return false
 		end
 
-		const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
+		const path = if StateConfig.glider and attempt == 0 then GetGliderRoute(root.Position, walk_path) else walk_path
 		const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 		local success = true
 

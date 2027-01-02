@@ -149,6 +149,29 @@ const function find_ground(position: Vector3, depth: number, root_height: number
 	return if hit then Vector3.new(position.X, hit.Position.Y + root_height, position.Z) else nil
 end
 
+const function CanWalkUp(from: Vector3, to: Vector3): boolean
+	if to.Y - from.Y < LEDGE_HEIGHT then
+		return true
+	end
+
+	update_raycast_params()
+	const root_height = State.Humanoid.HipHeight + State.Root.Size.Y / 2
+	const steps = math.ceil(horizontal_distance(from, to) / 2)
+	local height = from.Y
+
+	for i = 1, steps do
+		const flat = from:Lerp(to, i / steps)
+		const ground = find_ground(Vector3.new(flat.X, height, flat.Z), LEDGE_HEIGHT, root_height)
+		if not ground then
+			return false
+		end
+
+		height = ground.Y
+	end
+
+	return true
+end
+
 const function is_flight_clear(from: Vector3, to: Vector3, flight: Flight, player: PlayerStats): boolean
 	const direction = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Unit
 
@@ -441,6 +464,13 @@ const function walk_to_takeoff(humanoid: Humanoid, root: BasePart, target: Vecto
 			break
 		end
 
+		if
+			target.Y - position.Y > LEDGE_HEIGHT
+			and not find_ground(position + offset.Unit * 2, LEDGE_HEIGHT, player.RootHeight)
+		then
+			break
+		end
+
 		humanoid:Move(offset.Unit, false)
 		PreRender:Wait()
 	end
@@ -531,10 +561,10 @@ const function Glide(target: Vector3): boolean
 	const flight = if player then walk_to_takeoff(humanoid, root, target, player) else nil
 
 	if not player or not flight then
-		return Walk.WalkTo(humanoid, root, target, 4, false)
+		return CanWalkUp(root.Position, target) and Walk.WalkTo(humanoid, root, target, 4, false)
 	end
 
-	return do_glide(humanoid, root, target, player, flight)
+	return do_glide(humanoid, root, target, player, flight) and target.Y - root.Position.Y < LEDGE_HEIGHT
 end
 
 const function GlideOnly(target: Vector3): boolean
@@ -558,6 +588,7 @@ const function GlideOnly(target: Vector3): boolean
 end
 
 return {
+	CanWalkUp = CanWalkUp,
 	GetRoute = GetRoute,
 	Glide = Glide,
 	GlideOnly = GlideOnly,
