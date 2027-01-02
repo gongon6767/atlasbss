@@ -40,6 +40,12 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 		end
 	end
 
+	main:GetPropertyChangedSignal("Visible"):Connect(function()
+		if main.Visible then
+			show()
+		end
+	end)
+
 	drag.DragStart:Connect(function(position: Vector2)
 		drag_start = position
 	end)

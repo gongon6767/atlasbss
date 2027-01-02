@@ -15,7 +15,7 @@ Manager.Add("planter_field", function()
 		if planter.GrowthPercent < 1 and data and (any_planter or data.DisplayName == name) then
 			const field = Field.Find(planter.Pos)
 
-			if field then
+			if field and (field ~= "Coconut Field" or not Remotes.IsMobReady("CoconutCrab")) then
 				if field ~= State.FieldName then
 					Field.Set(field, true, true)
 				end
